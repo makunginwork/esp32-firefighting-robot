@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คู่มือหุ่นยนต์ดับเพลิง ESP32 - สำหรับจัดแสดงนิทรรศการ (Exhibition Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --card: #1c2541;
+      --accent: #ef4444;
+      --border: #3a506b;
+    }
+    body {
+      background-color: #0b132b;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Sarabun", sans-serif;
+      padding-bottom: 95px; /* Space for sticky bottom bar on mobile */
+    }
+    .tab-btn.active {
+      background-color: #ef4444;
+      color: #ffffff;
+      font-weight: bold;
+      border-color: #ef4444;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+    }
+    .code-box {
+      background-color: #050b1a;
+      border: 1px solid #1e293b;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    }
+    /* Glowing animations */
+    @keyframes pulse-glow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.6), 0 0 40px rgba(245, 158, 11, 0.4);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 35px rgba(239, 68, 68, 0.9), 0 0 60px rgba(245, 158, 11, 0.7);
+        transform: scale(1.02);
+      }
+    }
+    .btn-super-glow {
+      animation: pulse-glow 2s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b132b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a506b;
+      border-radius: 4px;
+    }
+    .copy-success {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+    }
+  </style>
+</head>
+<body class="p-3 md:p-8 antialiased">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- ======================================================== -->
+    <!-- EXHIBITION HERO BANNER & PROMINENT LAUNCH CONTROLLER CTA -->
+    <!-- ======================================================== -->
+    <header class="bg-gradient-to-br from-red-950 via-slate-900 to-indigo-950 border-2 border-red-500/50 rounded-3xl p-6 md:p-10 shadow-2xl relative overflow-hidden text-center md:text-left">
+      <div class="absolute -right-8 -bottom-8 opacity-10 text-9xl select-none pointer-events-none">🚒</div>
+      
+      <div class="relative z-10 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-red-500/25 text-red-300 border border-red-500/40 rounded-full text-xs font-bold uppercase tracking-wider">
+          <span>🏆</span> โครงงานนวัตกรรมปัญญาประดิษฐ์และหุ่นยนต์ (AI & IoT Robotics Showcase)
+        </div>
+
+        <div class="space-y-2">
+          <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">
+            หุ่นยนต์กู้ภัยดับเพลิงอัจฉริยะ ESP32
+          </h1>
+          <p class="text-slate-300 text-sm md:text-lg max-w-3xl leading-relaxed">
+            ระบบควบคุมด้วยมือ <b>100% Full Manual Control</b> ผ่านเครือข่าย Wi-Fi SoftAP ในตัว สั่งการฉีดน้ำดับเพลิง เล็งหัวฉีด และตรวจจับความร้อนได้แบบเรียลไทม์
+          </p>
+        </div>
+
+        <!-- GIANT PROMINENT LAUNCH CONTROLLER BUTTON -->
+        <div class="pt-2 pb-1">
+          <a href="http://192.168.4.1" target="_blank" class="btn-super-glow inline-block w-full py-5 px-6 rounded-2xl bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-xl md:text-3xl text-center shadow-2xl transition-all border-2 border-amber-300/80 cursor-pointer select-none">
+            🚀 กดตรงนี้เพื่อเปิดหน้าจอควบคุมหุ่นยนต์ทันที!
+            <div class="text-xs md:text-sm font-semibold text-amber-100 mt-1">
+              (คลิกเพื่อเปิด Web Console: http://192.168.4.1 บนสมาร์ตโฟนของคุณ)
+            </div>
+          </a>
+        </div>
+
+        <!-- Wi-Fi Quick Connect & Instructions Info Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs md:text-sm">
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 flex items-center gap-3">
+            <span class="text-2xl">📶</span>
+            <div>
+              <div class="text-slate-400 text-xs">1. เชื่อมต่อ Wi-Fi หุ่นยนต์:</div>
+              <div class="text-emerald-400 font-mono font-bold text-sm">FireRobot-WiFi</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 flex items-center gap-3">
+            <span class="text-2xl">🔑</span>
+            <div>
+              <div class="text-slate-400 text-xs">2. ใส่รหัสผ่าน Wi-Fi:</div>
+              <div class="text-emerald-400 font-mono font-bold text-sm">12345678</div>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 flex items-center gap-3">
+            <span class="text-2xl">🌐</span>
+            <div>
+              <div class="text-slate-400 text-xs">3. กดปุ่มด้านบน หรือเข้าลิงก์:</div>
+              <div class="text-blue-400 font-mono font-bold text-sm">http://192.168.4.1</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Navigation Tabs (เอาการใช้งานขึ้นอันดับแรก!) -->
+    <nav class="flex flex-wrap gap-2 border-b border-slate-700 pb-3">
+      <button onclick="switchTab('tab-cockpit')" id="btn-tab-cockpit" class="tab-btn active px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition border border-slate-700 bg-slate-800 text-slate-300 hover:text-white">
+        🚀 1. วิธีใช้งาน & แผงควบคุม (เริ่มที่นี่)
+      </button>
+      <button onclick="switchTab('tab-simulator')" id="btn-tab-simulator" class="tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition border border-slate-700 bg-slate-800 text-slate-300 hover:text-white">
+        🎮 2. ห้องทดลองกดควบคุม (Simulator)
+      </button>
+      <button onclick="switchTab('tab-bom')" id="btn-tab-bom" class="tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition border border-slate-700 bg-slate-800 text-slate-300 hover:text-white">
+        📦 3. อุปกรณ์ทั้งหมด (BOM ครบชุด)
+      </button>
+      <button onclick="switchTab('tab-wiring')" id="btn-tab-wiring" class="tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition border border-slate-700 bg-slate-800 text-slate-300 hover:text-white">
+        🔌 4. แผนผังวงจร & วิธีต่อสายละเอียด
+      </button>
+      <button onclick="switchTab('tab-code')" id="btn-tab-code" class="tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition border border-slate-700 bg-slate-800 text-slate-300 hover:text-white">
+        💻 5. โค้ดโปรแกรมฉบับเต็ม
+      </button>
+      <button onclick="switchTab('tab-troubleshoot')" id="btn-tab-troubleshoot" class="tab-btn px-4 py-2.5 rounded-xl text-xs md:text-sm font-bold transition border border-slate-700 bg-slate-800 text-slate-300 hover:text-white">
+        🛠️ 6. วิธีแก้ปัญหา (Troubleshooting)
+      </button>
+    </nav>
+
+    <!-- ======================================================== -->
+    <!-- TAB 1: วิธีใช้งาน & แผงควบคุม (เอาการใช้งานขึ้นก่อนเป็นหน้าแรก!) -->
+    <!-- ======================================================== -->
+    <section id="tab-cockpit" class="space-y-6">
+      
+      <!-- Quick Start 3 Steps Visual -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <h2 class="text-xl md:text-2xl font-bold text-white mb-4 flex items-center gap-2">
+          <span>📖</span> วิธีเชื่อมต่อและเข้าควบคุมหุ่นยนต์ใน 3 ขั้นตอนง่าย ๆ
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 bg-slate-800/70 border border-slate-700 rounded-xl space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-red-500/20 text-red-400 font-bold flex items-center justify-center text-base">1</div>
+            <h3 class="font-bold text-white text-base">เชื่อมต่อ Wi-Fi หุ่นยนต์</h3>
+            <p class="text-slate-300 text-xs leading-relaxed">
+              เปิดการตั้งค่า Wi-Fi ในมือถือ แล้วเลือกชื่อ:
+              <br><b class="text-emerald-400 font-mono text-sm">FireRobot-WiFi</b>
+              <br>รหัสผ่าน: <b class="text-emerald-400 font-mono text-sm">12345678</b>
+            </p>
+            <div class="text-[11px] text-slate-400 bg-slate-900/80 p-2 rounded border border-slate-800">
+              💡 <i>หมายเหตุ: มือถืออาจขึ้นเตือนว่า "ไม่มีอินเทอร์เน็ต" ให้กดเลือก "คงการเชื่อมต่อไว้"</i>
+            </div>
+          </div>
+
+          <div class="p-5 bg-slate-800/70 border border-slate-700 rounded-xl space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 font-bold flex items-center justify-center text-base">2</div>
+            <h3 class="font-bold text-white text-base">กดเปิดหน้าควบคุม</h3>
+            <p class="text-slate-300 text-xs leading-relaxed">
+              เมื่อเชื่อมต่อ Wi-Fi สำเร็จแล้ว ให้กดปุ่มสีแดงใหญ่ด้านบน หรือเปิดเบราว์เซอร์พิมพ์:
+              <br><a href="http://192.168.4.1" target="_blank" class="text-blue-400 underline font-mono font-bold text-sm">http://192.168.4.1</a>
+            </p>
+            <div class="text-[11px] text-blue-300 bg-blue-950/40 p-2 rounded border border-blue-900/50">
+              📱 หน้าจอควบคุมจะโหลดขึ้นมาทันทีโดยไม่ต้องโหลดแอปพลิเคชันใด ๆ เพิ่มเติม
+            </div>
+          </div>
+
+          <div class="p-5 bg-slate-800/70 border border-slate-700 rounded-xl space-y-2">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-base">3</div>
+            <h3 class="font-bold text-white text-base">ควบคุมรถและดับเพลิง!</h3>
+            <p class="text-slate-300 text-xs leading-relaxed">
+              สั่งเดินหน้ารถเพื่อเข้าใกล้เปลวไฟ เล็งหัวฉีดด้วยปุ่มองศา หรือกดปุ่ม <b>Aim Assist</b> แล้วกดยิงน้ำดับเพลิงได้ทันที
+            </p>
+            <div class="text-[11px] text-emerald-300 bg-emerald-950/40 p-2 rounded border border-emerald-900/50">
+              🎯 ระบบตอบสนองฉับไว ส่งคำสั่งตรงเข้าบอร์ด ESP32 ไม่ดีเลย์
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail of Cockpit Controls -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
+            <span>🕹️</span> คู่มือการใช้งานปุ่มต่าง ๆ บนหน้าจอควบคุม (Web Console)
+          </h2>
+          <p class="text-slate-400 text-xs mt-1">
+            รายละเอียดหน้าที่การทำงานของแต่ละปุ่มบนหน้าจอสมาร์ตโฟนของคุณ
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs md:text-sm">
+          <!-- Drive Card -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-3">
+            <div class="flex items-center justify-between">
+              <b class="text-emerald-400 text-base">🚗 1. การควบคุมการเคลื่อนที่ (Drive)</b>
+              <span class="px-2.5 py-1 bg-slate-700 text-slate-300 rounded text-xs font-mono">Relay K1 (GPIO 18)</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed text-xs">
+              ควบคุมการหมุนของล้อมอเตอร์เกียร์เพื่อพุ่งตรงเข้าประชิดกองไฟ
+            </p>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-700 text-xs space-y-2">
+              <div><b class="text-emerald-400">▶️ DRIVE ON (เดินหน้า):</b> กดปุ่มสีเขียว รถจะพุ่งไปข้างหน้าทันที ไฟ LED K1 บนโมดูลรีเลย์จะติดสว่าง</div>
+              <div><b class="text-red-400">⏹️ STOP (หยุดรถ):</b> กดปุ่มสีแดงเพื่อตัดไฟมอเตอร์ ล้อหยุดสนิททันที (ไม่มีระบบเบรกขัดจังหวะผู้ใช้)</div>
+            </div>
+          </div>
+
+          <!-- Servo Card -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-3">
+            <div class="flex items-center justify-between">
+              <b class="text-purple-400 text-base">🎯 2. ทิศทางหัวฉีดดับเพลิง (Servo Aim)</b>
+              <span class="px-2.5 py-1 bg-slate-700 text-slate-300 rounded text-xs font-mono">SG90 (GPIO 13)</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed text-xs">
+              ปรับเล็งเป้าหมายหัวฉีดซ้าย-ขวาอย่างแม่นยำ
+            </p>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-700 text-xs space-y-2">
+              <div><b class="text-purple-300">ปุ่มด่วน 3 ทิศทาง:</b> ↖️ หันซ้าย (45°) | ⬆️ หันตรง (90°) | ↗️ หันขวา (135°)</div>
+              <div><b class="text-purple-300">แถบ Slider:</b> ใช้นิ้วลากปรับองศาได้อย่างละเอียดตั้งแต่ 30° ถึง 150°</div>
+              <div><b class="text-indigo-400">ปุ่ม 🎯 Aim Assist:</b> กดปุ่มเดียว เซอร์โวจะหมุนหัวฉีดไปหาตำแหน่งไฟที่เซนเซอร์ตรวจพบได้โดยอัตโนมัติ</div>
+            </div>
+          </div>
+
+          <!-- Pump Card -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-3">
+            <div class="flex items-center justify-between">
+              <b class="text-blue-400 text-base">💧 3. การควบคุมปั๊มน้ำ (Water Pump)</b>
+              <span class="px-2.5 py-1 bg-slate-700 text-slate-300 rounded text-xs font-mono">Relay K2 (GPIO 19)</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed text-xs">
+              ควบคุมการสูบฉีดละอองน้ำดับเปลวไฟ
+            </p>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-700 text-xs space-y-2">
+              <div><b class="text-blue-400">💧 PUMP ON / OFF:</b> สวิตช์เปิดหรือปิดปั๊มน้ำแช่ไว้ต่อเนื่องจนกว่าจะกดปิด</div>
+              <div><b class="text-cyan-400">⏱️ ฉีดน้ำ 2 วินาที (Pulse Spray):</b> เหมาะสำหรับการดับไฟขนาดเล็ก สั่งฉีด 2 วินาทีแล้วตัดเองอัตโนมัติ ช่วยประหยัดน้ำและยืดอายุแบตเตอรี่</div>
+            </div>
+          </div>
+
+          <!-- Telemetry Card -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-3">
+            <div class="flex items-center justify-between">
+              <b class="text-amber-400 text-base">📡 4. หน้าปัดเรดาร์เซนเซอร์สด (Live Telemetry)</b>
+              <span class="px-2.5 py-1 bg-slate-700 text-slate-300 rounded text-xs font-mono">Sensors Suite</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed text-xs">
+              อ่านและแสดงผลค่าเซนเซอร์รอบคันแบบเรียลไทม์ทุก 1.2 วินาที
+            </p>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-700 text-xs space-y-2">
+              <div><b class="text-rose-400">🔥 เรดาร์เปลวไฟ 3 ทิศทาง:</b> มีแบนเนอร์สีแดงแจ้งเตือนสด: <code class="text-rose-300">[ซ้าย] [กลาง] [ขวา]</code></div>
+              <div><b class="text-cyan-400">📏 เซนเซอร์อัลตราโซนิก:</b> แจ้งระยะห่างวัตถุหน้ารถ (ปลอดภัย > 25cm / ประชิด 12-25cm / ระวังชน &lt; 12cm)</div>
+              <div><b class="text-amber-400">💨 เซนเซอร์ควัน/แก๊ส MQ:</b> แจ้งเตือนระดับควัน (ปกติ &lt; 500 / หนาแน่น &gt; 1200)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emergency Stop Card -->
+        <div class="p-4 bg-red-950/50 border-2 border-red-500/70 rounded-2xl flex items-center justify-between gap-4">
+          <div>
+            <b class="text-red-400 text-sm md:text-base">🛑 สั่งหยุดทุกอย่างทันที (ALL STOP)</b>
+            <p class="text-red-200/80 text-xs mt-1">กดปุ่มเดียวจะตัดไฟล้อ (หยุดรถ), ปิดปั๊มน้ำทันที และรีเซ็ตหัวฉีดกลับมาตำแหน่ง 90° หน้าตรงเพื่อความปลอดภัยสูงสุด</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 2: ห้องทดลองเสมือนจริง (Simulator) -->
+    <!-- ======================================================== -->
+    <section id="tab-simulator" class="space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <span>🎮</span> ห้องทดลองระบบควบคุมเสมือนจริง (Interactive Simulator)
+            </h2>
+            <p class="text-slate-400 text-xs mt-1">
+              สำหรับผู้เข้าชมนิทรรศการที่ยังไม่ได้เชื่อมต่อ Wi-Fi สามารถทดลองกดเล่นปุ่มและดูเรดาร์ตอบสนองได้ที่นี่ทันที!
+            </p>
+          </div>
+          <span class="px-3 py-1 bg-red-500/20 text-red-400 border border-red-500/30 rounded-full text-xs font-bold animate-pulse">
+            LIVE DEMO
+          </span>
+        </div>
+
+        <div class="max-w-md mx-auto bg-[#1c2541] border border-[#3a506b] rounded-2xl p-5 shadow-2xl space-y-4">
+          <!-- Radar Alert Banner -->
+          <div id="sim-flame-banner" class="hidden p-3 bg-red-900/80 border-2 border-red-500 rounded-xl text-center font-bold text-red-200 text-xs animate-pulse">
+            🔥 ตรวจพบเปลวไฟ! กรุณาเล็งหัวฉีดและกดยิงน้ำ
+          </div>
+
+          <!-- Drive Box -->
+          <div class="p-3 bg-slate-900/90 rounded-xl border border-slate-700/80">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-slate-300">🚗 ขับเคลื่อนล้อ (Drive)</span>
+              <span id="sim-badge-drive" class="px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-xs">จอดนิ่ง</span>
+            </div>
+            <button id="sim-btn-drive" onclick="simToggleDrive()" class="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-lg text-xs transition">
+              ▶️ กดเปิดให้รถวิ่งเดินหน้า (DRIVE ON)
+            </button>
+          </div>
+
+          <!-- Servo Box -->
+          <div class="p-3 bg-slate-900/90 rounded-xl border border-slate-700/80">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-slate-300">🎯 ทิศทางหัวฉีด (Servo Aim)</span>
+              <span id="sim-badge-servo" class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 font-bold rounded text-xs">ตรง (90°)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="simSetServo(45)" class="py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-xs">↖️ ซ้าย (45°)</button>
+              <button onclick="simSetServo(90)" class="py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-xs">⬆️ ตรง (90°)</button>
+              <button onclick="simSetServo(135)" class="py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded text-xs">↗️ ขวา (135°)</button>
+            </div>
+            <div class="mt-2 text-center text-xs text-purple-300">
+              องศาหัวฉีด: <b id="sim-angle-text">90°</b>
+            </div>
+          </div>
+
+          <!-- Pump Box -->
+          <div class="p-3 bg-slate-900/90 rounded-xl border border-slate-700/80">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-slate-300">💧 ปั๊มน้ำดับเพลิง (Pump K2)</span>
+              <span id="sim-badge-pump" class="px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-xs">ปิดอยู่</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="sim-btn-pump" onclick="simTogglePump()" class="py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-xs">
+                💧 เปิดปั๊มน้ำ
+              </button>
+              <button onclick="simPulsePump()" class="py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold rounded text-xs">
+                ⏱️ ฉีด 2 วินาที
+              </button>
+            </div>
+          </div>
+
+          <!-- Telemetry Radar Display -->
+          <div class="p-3 bg-slate-900/90 rounded-xl border border-slate-700/80 space-y-2">
+            <div class="text-xs font-bold text-cyan-400">📡 เรดาร์เซนเซอร์สด (Live Telemetry)</div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 bg-[#0b132b] rounded border border-slate-800">
+                ซ้าย: <b id="sim-fl-status" class="text-emerald-400">ปกติ</b>
+              </div>
+              <div class="p-2 bg-[#0b132b] rounded border border-slate-800">
+                กลาง: <b id="sim-fc-status" class="text-emerald-400">ปกติ</b>
+              </div>
+              <div class="p-2 bg-[#0b132b] rounded border border-slate-800">
+                ขวา: <b id="sim-fr-status" class="text-emerald-400">ปกติ</b>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs pt-2 border-t border-slate-800">
+              <div>📏 วัตถุหน้ารถ: <b id="sim-dist-text" class="text-cyan-400">85 cm</b></div>
+              <div>💨 ควันแก๊ส: <b id="sim-mq-text" class="text-amber-400">140</b> (ปกติ)</div>
+            </div>
+          </div>
+
+          <!-- Trigger Test Buttons -->
+          <div class="p-3 bg-slate-800/60 rounded-xl border border-dashed border-slate-600 text-xs space-y-2">
+            <div class="font-bold text-slate-300">🧪 ทดลองจำลองเซนเซอร์เจอกองไฟ:</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="simTriggerFlame('L')" class="px-3 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded hover:bg-rose-500/30">🔥 ไฟอยู่ซ้าย</button>
+              <button onclick="simTriggerFlame('C')" class="px-3 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded hover:bg-rose-500/30">🔥 ไฟอยู่ตรงกลาง</button>
+              <button onclick="simTriggerFlame('R')" class="px-3 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/40 rounded hover:bg-rose-500/30">🔥 ไฟอยู่ขวา</button>
+              <button onclick="simClearFlame()" class="px-3 py-1 bg-slate-700 text-slate-300 rounded hover:bg-slate-600">ดับไฟทั้งหมด</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 3: อุปกรณ์ทั้งหมด (BOM ครบชุดจริงตามโปรเจกต์) -->
+    <!-- ======================================================== -->
+    <section id="tab-bom" class="space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <span>📦</span> รายการอุปกรณ์และฮาร์ดแวร์ที่ใช้ทั้งหมด (Complete Bill of Materials)
+            </h2>
+            <p class="text-slate-400 text-xs mt-1">
+              ตรวจสอบรายการชิ้นส่วนจริงทั้งหมดที่ประกอบอยู่บนตัวหุ่นยนต์ดับเพลิง
+            </p>
+          </div>
+          <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full text-xs font-semibold">
+            อุปกรณ์จริง 12 รายการ
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs md:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400 bg-slate-800/80">
+                <th class="py-3 px-4">ลำดับ</th>
+                <th class="py-3 px-4">รายการอุปกรณ์</th>
+                <th class="py-3 px-4">รหัสรุ่น / คุณสมบัติทางเทคนิค</th>
+                <th class="py-3 px-4 text-center">จำนวน</th>
+                <th class="py-3 px-4">หน้าที่ในโครงงาน</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">1</td>
+                <td class="py-3 px-4 font-bold text-white">บอร์ดไมโครคอนโทรลเลอร์ ESP32</td>
+                <td class="py-3 px-4 text-xs text-slate-400">ESP32 DevKit V1 (38 Pins), Dual-Core, Wi-Fi SoftAP, รันความถี่ 80 MHz</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 บอร์ด</td>
+                <td class="py-3 px-4 text-xs">สมองกลประมวลผลหลัก, ปล่อย Wi-Fi Hotspot, ให้บริการ Web Console Server</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50 bg-amber-950/20">
+                <td class="py-3 px-4 font-mono text-amber-400 font-bold">2</td>
+                <td class="py-3 px-4 font-bold text-amber-300">โมดูลแปลงไฟ Step-Down Buck Converter</td>
+                <td class="py-3 px-4 text-xs text-amber-200">XL7015 หรือ LM2596 DC-DC Step-Down ปรับโวลต์ได้ด้วย Trimpot</td>
+                <td class="py-3 px-4 text-center font-bold text-amber-400">1 โมดูล</td>
+                <td class="py-3 px-4 text-xs text-amber-100"><b>หัวใจของระบบไฟ:</b> ลดไฟแบตเตอรี่ (7.4V-12V) ลงมาเป็น <b>5.0V</b> เลี้ยงบอร์ด ESP32, เซอร์โว, รีเลย์ และเซนเซอร์ทั้งหมด</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">3</td>
+                <td class="py-3 px-4 font-bold text-white">โมดูลรีเลย์ 2 ช่อง (2-Channel 5V Relay)</td>
+                <td class="py-3 px-4 text-xs text-slate-400">5V Songle Relay, แยก Optocoupler, ทนกระแส 10A 250VAC / 30VDC (Active LOW)</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 โมดูล</td>
+                <td class="py-3 px-4 text-xs">
+                  <b>K1 (GPIO 18):</b> สวิตช์ตัดต่อไฟมอเตอร์ขับเคลื่อนล้อ<br>
+                  <b>K2 (GPIO 19):</b> สวิตช์ตัดต่อไฟปั๊มน้ำดับเพลิง
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">4</td>
+                <td class="py-3 px-4 font-bold text-white">มอเตอร์เกียร์ TT Motor สีเหลือง + ล้อ</td>
+                <td class="py-3 px-4 text-xs text-slate-400">DC Gearbox Motor อัตราทด 1:48 แรงดัน DC 3V - 6V พร้อมล้อยาง</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">2 หรือ 4 ตัว</td>
+                <td class="py-3 px-4 text-xs">ขับเคลื่อนตัวรถพุ่งตรงเข้าหาเปลวไฟ (รองรับทั้งโครง 2WD และ 4WD)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">5</td>
+                <td class="py-3 px-4 font-bold text-white">ไมโครเซอร์โวมอเตอร์ SG90 (Micro Servo 9g)</td>
+                <td class="py-3 px-4 text-xs text-slate-400">หมุนได้ 0° - 180°, ทอร์ก 1.8 kg·cm, ใช้ไฟเลี้ยง 5.0V (VIN/Step-Down), PWM 50Hz</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 ตัว</td>
+                <td class="py-3 px-4 text-xs">หันส่ายทิศทางหัวฉีดดับเพลิง ซ้าย (45°) / ตรง (90°) / ขวา (135°) ต่อขา GPIO 13</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">6</td>
+                <td class="py-3 px-4 font-bold text-white">มินิปั๊มน้ำ 5V + ท่อสายยางน้ำ + ถังน้ำ</td>
+                <td class="py-3 px-4 text-xs text-slate-400">ปั๊มน้ำจุ่ม/ไดอะแฟรม DC 3V-5V + สายยางซิลิโคนใส รูใน 6-7 mm</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 ชุด</td>
+                <td class="py-3 px-4 text-xs">สูบน้ำจากถังบรรจุบนตัวรถแล้วส่งผ่านสายยางไปยังหัวฉีดดับเพลิง</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">7</td>
+                <td class="py-3 px-4 font-bold text-white">เซนเซอร์ตรวจจับเปลวไฟ (IR Flame Sensor)</td>
+                <td class="py-3 px-4 text-xs text-slate-400">โมดูล 3 ขา (DO, GND, VCC) ชิป LM393 ปรับความไวด้วย Trimpot, สัญญาณ Active LOW</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">3 ตัว</td>
+                <td class="py-3 px-4 text-xs">ติดตั้งด้านหน้ารถ 3 ทิศทาง: ซ้าย (GPIO 35), หน้าตรง (GPIO 32), ขวา (GPIO 33)</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">8</td>
+                <td class="py-3 px-4 font-bold text-white">เซนเซอร์อัลตราโซนิก HC-SR04</td>
+                <td class="py-3 px-4 text-xs text-slate-400">วัดระยะ 2 cm - 400 cm คลื่นความถี่ 40 kHz (Trig: GPIO 25, Echo: GPIO 26)</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 ตัว</td>
+                <td class="py-3 px-4 text-xs">ตรวจวัดระยะห่างสิ่งกีดขวางด้านหน้ารถเพื่อแจ้งเตือนระยะปลอดภัยบนหน้าปัดเรดาร์</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">9</td>
+                <td class="py-3 px-4 font-bold text-white">เซนเซอร์ตรวจจับควันและแก๊ส MQ-2</td>
+                <td class="py-3 px-4 text-xs text-slate-400">มีฮีตเตอร์ขดลวดความร้อนภายใน, ส่งค่า Analog A0 เข้า GPIO 34 (ADC1)</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 ตัว</td>
+                <td class="py-3 px-4 text-xs">ตรวจวัดความหนาแน่นของก๊าซและควันไฟส่งกลับมาแสดงเกจ์วัดสด</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">10</td>
+                <td class="py-3 px-4 font-bold text-white">รางถ่าน / แบตเตอรี่แพ็ก (Battery Pack)</td>
+                <td class="py-3 px-4 text-xs text-slate-400">รางถ่าน 18650 x2-x3 ก้อน (7.4V - 11.1V) หรือรังถ่าน 4x AA พร้อมสายแจ็ค DC</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 ชุด</td>
+                <td class="py-3 px-4 text-xs">จ่ายพลังงานรวมของระบบเข้าโมดูล Step-Down และรีเลย์มอเตอร์</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">11</td>
+                <td class="py-3 px-4 font-bold text-white">สวิตช์เปิด-ปิดหลัก (Power Switch)</td>
+                <td class="py-3 px-4 text-xs text-slate-400">Toggle Switch / Rocker Switch ตัดต่อขั้วบวกจากแบตเตอรี่</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 ตัว</td>
+                <td class="py-3 px-4 text-xs">เปิด-ปิดการทำงานของหุ่นยนต์ทั้งหมดในจุดเดียวอย่างปลอดภัย</td>
+              </tr>
+              <tr class="hover:bg-slate-800/50">
+                <td class="py-3 px-4 font-mono text-slate-400">12</td>
+                <td class="py-3 px-4 font-bold text-white">มินิเบรดบอร์ด + สายจัมเปอร์ (Wires & Breadboard)</td>
+                <td class="py-3 px-4 text-xs text-slate-400">Mini Breadboard + สาย Dupont (ผู้-ผู้, ผู้-เมีย, เมีย-เมีย)</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-400">1 ชุด</td>
+                <td class="py-3 px-4 text-xs">รวมรางไฟ 5.0V และรางกราวด์รวม (Common GND) สำหรับเชื่อมต่อทุกจุด</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 4: วิธีต่อวงจรแบบละเอียดครบทุกจุด -->
+    <!-- ======================================================== -->
+    <section id="tab-wiring" class="space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <span>🔌</span> แผนผังวงจรและการต่อสายอย่างละเอียดครบทุกจุด (Master Wiring Guide)
+          </h2>
+          <p class="text-slate-400 text-xs mt-1">
+            อิงตามโครงสร้างฮาร์ดแวร์จริงของหุ่นยนต์ พร้อมวิธีต่อโมดูล Step-down, รีเลย์ และเซนเซอร์
+          </p>
+        </div>
+
+        <!-- Master Power Flow Diagram -->
+        <div class="p-5 bg-slate-800/70 border border-slate-700 rounded-xl space-y-3">
+          <h3 class="text-base font-bold text-amber-400 flex items-center gap-2">
+            <span>⚡</span> ขั้นตอนที่ 1: การต่อระบบจ่ายไฟหลักผ่านโมดูล Step-Down (สำคัญที่สุด)
+          </h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            แบตเตอรี่มีแรงดัน 7.4V - 11.1V ซึ่งสูงเกินไปสำหรับ ESP32 และเซนเซอร์ จึงต้องผ่านโมดูล Step-Down เพื่อแปลงเป็นไฟ <b>5.0V นิ่ง ๆ</b> ก่อนเสมอ
+          </p>
+          
+          <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1.5 overflow-x-auto">
+            <div>[ แบตเตอรี่ (+) ] ────> [ สวิตช์ ON/OFF ] ────> <b>VIN+</b> ของ Step-Down (XL7015/LM2596)</div>
+            <div>[ แบตเตอรี่ (-) ] ─────────────────────────> <b>VIN-</b> ของ Step-Down (และต่อเข้า Common GND)</div>
+            <div class="text-emerald-400 pt-1">⚙️ ปรับหมุน Trimpot สีฟ้าบน Step-down จนได้ไฟขาออก <b>VOUT+ = 5.0V</b></div>
+            <div><b>VOUT+ (5.0V)</b> ─────────────────────────> รางไฟบวก 5V บนเบรดบอร์ด (เข้าขา VIN ESP32, VCC รีเลย์, เซอร์โว)</div>
+            <div><b>VOUT- (GND)</b>  ─────────────────────────> รางกราวด์รวม GND บนเบรดบอร์ด</div>
+          </div>
+        </div>
+
+        <!-- Section 2: Relay Module Detailed Wiring -->
+        <div class="p-5 bg-slate-800/70 border border-slate-700 rounded-xl space-y-3">
+          <h3 class="text-base font-bold text-blue-400 flex items-center gap-2">
+            <span>🔲</span> ขั้นตอนที่ 2: การต่อวงจรโมดูลรีเลย์ 2 ช่อง (ตัดต่อไฟล้อ K1 และปั๊มน้ำ K2)
+          </h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            รีเลย์ทำหน้าที่ตัดต่อไฟกระแสสูงแยกจากบอร์ด ESP32 โดยสมบูรณ์ (Active LOW: ส่งคำสั่ง LOW = เปิดทำงาน)
+          </p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <!-- Relay Logic Side -->
+            <div class="p-4 bg-slate-900 rounded-xl border border-slate-700 space-y-2">
+              <b class="text-blue-300 text-sm">ฝั่งขาควบคุม Logic (เข็ม 4 ขา):</b>
+              <div class="space-y-1 text-slate-300">
+                <div>• <code class="text-amber-300 font-bold">VCC</code> ➔ เสียบรางไฟ <b>5.0V</b> (จาก Step-down VOUT+)</div>
+                <div>• <code class="text-cyan-300 font-bold">GND</code> ➔ เสียบรางกราวด์ <b>GND</b></div>
+                <div>• <code class="text-emerald-400 font-bold">IN1</code> ➔ เสียบเข้าขา <b>GPIO 18</b> ของ ESP32 (คุมล้อ K1)</div>
+                <div>• <code class="text-blue-400 font-bold">IN2</code> ➔ เสียบเข้าขา <b>GPIO 19</b> ของ ESP32 (คุมปั๊มน้ำ K2)</div>
+                <div class="text-amber-200/90 text-[11px] pt-1">
+                  ⚠️ <b>ข้อสังเกต:</b> บนบอร์ดรีเลย์ต้องมีคลิปจัมเปอร์สีฟ้าเสียบครอบขา <b>VCC กับ JD-VCC</b> ไว้เสมอ ขดลวดรีเลย์จึงจะทำงาน
+                </div>
+              </div>
+            </div>
+
+            <!-- Relay Terminal Side -->
+            <div class="p-4 bg-slate-900 rounded-xl border border-slate-700 space-y-2">
+              <b class="text-emerald-300 text-sm">ฝั่งหน้าสัมผัสตัดต่อไฟ (Screw Terminals):</b>
+              <div class="space-y-1.5 text-slate-300 leading-relaxed">
+                <div>
+                  <b class="text-amber-400">• ช่อง K1 (มอเตอร์ล้อ):</b>
+                  <br>- ขั้ว <code class="text-amber-300">COM1</code> ➔ ต่อสายไฟบวกจากแบตเตอรี่ (หลังสวิตช์)
+                  <br>- ขั้ว <code class="text-amber-300">NO1</code> ➔ ต่อเข้าสายบวกสีแดงของมอเตอร์ล้อ (ขนานกัน)
+                  <br>- สายลบสีดำของมอเตอร์ ➔ ต่อลงรางกราวด์รวม GND
+                </div>
+                <div>
+                  <b class="text-blue-400">• ช่อง K2 (ปั๊มน้ำดับเพลิง):</b>
+                  <br>- ขั้ว <code class="text-blue-300">COM2</code> ➔ ต่อไฟบวก <b>5.0V</b> (จาก Step-down VOUT+)
+                  <br>- ขั้ว <code class="text-blue-300">NO2</code> ➔ ต่อเข้าสายบวกสีแดงของปั๊มน้ำ
+                  <br>- สายลบสีดำของปั๊มน้ำ ➔ ต่อลงรางกราวด์รวม GND
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: SG90 Servo Wiring -->
+        <div class="p-5 bg-slate-800/70 border border-slate-700 rounded-xl space-y-3">
+          <h3 class="text-base font-bold text-purple-400 flex items-center gap-2">
+            <span>🎯</span> ขั้นตอนที่ 3: การต่อไมโครเซอร์โว SG90 (หัวฉีดดับเพลิง)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 bg-slate-900 rounded-lg border border-purple-500/40">
+              <b class="text-amber-400 font-mono">สายสีส้ม / สีเหลือง (Signal)</b>
+              <p class="mt-1 text-slate-300">ต่อเข้าขา <code class="text-purple-300 font-bold">GPIO 13</code> ของ ESP32 (ส่งคลื่น PWM 50Hz)</p>
+            </div>
+            <div class="p-3 bg-slate-900 rounded-lg border border-red-500/50">
+              <b class="text-red-400 font-mono">สายสีแดง (VCC +5V)</b>
+              <p class="mt-1 text-slate-300">ต่อเข้า <b>รางไฟ 5.0V</b> (หรือขา VIN ของ ESP32) ⚠️ <i>ห้ามเสียบขา 3.3V เพราะไฟจะไม่พอและทำให้เซอร์โวจี่</i></p>
+            </div>
+            <div class="p-3 bg-slate-900 rounded-lg border border-slate-700">
+              <b class="text-slate-400 font-mono">สายสีน้ำตาล / สีดำ (GND)</b>
+              <p class="mt-1 text-slate-300">ต่อเข้า <b>รางกราวด์รวม GND</b></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: All Sensors Master Table -->
+        <div class="p-5 bg-slate-800/70 border border-slate-700 rounded-xl space-y-3">
+          <h3 class="text-base font-bold text-rose-400 flex items-center gap-2">
+            <span>📡</span> ขั้นตอนที่ 4: ตารางสรุปการต่อเซนเซอร์รอบคัน (Master Pinout Table)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-900 text-slate-400 border-b border-slate-700">
+                  <th class="p-2.5">เซนเซอร์</th>
+                  <th class="p-2.5">ขา VCC</th>
+                  <th class="p-2.5">ขา GND</th>
+                  <th class="p-2.5">ขาสัญญาณ Data</th>
+                  <th class="p-2.5">พินบน ESP32</th>
+                  <th class="p-2.5">ลักษณะการทำงาน</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td class="p-2 font-bold text-rose-400">Flame ซ้าย (Left)</td>
+                  <td class="p-2 font-mono">5V หรือ 3.3V</td>
+                  <td class="p-2 font-mono">GND</td>
+                  <td class="p-2 font-mono">DO</td>
+                  <td class="p-2 font-mono font-bold text-white bg-slate-800 px-2 rounded">GPIO 35</td>
+                  <td class="p-2 text-slate-400">เจอไฟอ่านได้ 0 (LOW), ปกติอ่านได้ 1 (HIGH)</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-rose-400">Flame กลาง (Center)</td>
+                  <td class="p-2 font-mono">5V หรือ 3.3V</td>
+                  <td class="p-2 font-mono">GND</td>
+                  <td class="p-2 font-mono">DO</td>
+                  <td class="p-2 font-mono font-bold text-white bg-slate-800 px-2 rounded">GPIO 32</td>
+                  <td class="p-2 text-slate-400">ตรวจจับเปลวไฟด้านหน้าตรง</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-rose-400">Flame ขวา (Right)</td>
+                  <td class="p-2 font-mono">5V หรือ 3.3V</td>
+                  <td class="p-2 font-mono">GND</td>
+                  <td class="p-2 font-mono">DO</td>
+                  <td class="p-2 font-mono font-bold text-white bg-slate-800 px-2 rounded">GPIO 33</td>
+                  <td class="p-2 text-slate-400">ตรวจจับเปลวไฟด้านขวา</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-cyan-400" rowspan="2">HC-SR04 (Ultrasonic)</td>
+                  <td class="p-2 font-mono" rowspan="2">5.0V</td>
+                  <td class="p-2 font-mono" rowspan="2">GND</td>
+                  <td class="p-2 font-mono text-cyan-300">Trig</td>
+                  <td class="p-2 font-mono font-bold text-white bg-slate-800 px-2 rounded">GPIO 25</td>
+                  <td class="p-2 text-slate-400">ส่งพัลส์กระตุ้น 10 ไมโครวินาที</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-mono text-cyan-300">Echo</td>
+                  <td class="p-2 font-mono font-bold text-white bg-slate-800 px-2 rounded">GPIO 26</td>
+                  <td class="p-2 text-slate-400">รับพัลส์สะท้อนกลับเพื่อคำนวณระยะทาง cm</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-amber-400">MQ-2 (Smoke Sensor)</td>
+                  <td class="p-2 font-mono text-amber-300 font-bold">5.0V</td>
+                  <td class="p-2 font-mono">GND</td>
+                  <td class="p-2 font-mono">AO (Analog)</td>
+                  <td class="p-2 font-mono font-bold text-white bg-slate-800 px-2 rounded">GPIO 34</td>
+                  <td class="p-2 text-slate-400">อ่านระดับความหนาแน่นก๊าซ/ควันไฟแบบ Analog 12-bit</td>
+                </tr>
+                <tr>
+                  <td class="p-2 font-bold text-emerald-400">LED สถานะบนบอร์ด</td>
+                  <td class="p-2 font-mono">-</td>
+                  <td class="p-2 font-mono">-</td>
+                  <td class="p-2 font-mono">Onboard LED</td>
+                  <td class="p-2 font-mono font-bold text-white bg-slate-800 px-2 rounded">GPIO 2</td>
+                  <td class="p-2 text-slate-400">ไฟสีฟ้าบนบอร์ด ESP32 สว่างตามจังหวะปั๊มน้ำทำงาน</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 5: โค้ดโปรแกรมฉบับเต็ม -->
+    <!-- ======================================================== -->
+    <section id="tab-code" class="space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+              <span>💻</span> โค้ดโปรแกรมฉบับเต็ม (Complete Arduino Firmware)
+            </h2>
+            <p class="text-slate-400 text-xs mt-1">
+              ไฟล์: <code class="text-amber-400 font-mono">FireFightingRobot_Relay_ESP32.ino</code> (พร้อมระบบ Full Manual + Telemetry Dashboard)
+            </p>
+          </div>
+          <button onclick="copyCode()" id="btn-copy" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-xs md:text-sm flex items-center gap-2 transition shadow-lg">
+            <span>📋</span> <span id="btn-copy-text">คัดลอกโค้ดทั้งหมด (Copy)</span>
+          </button>
+        </div>
+
+        <!-- Setup Instructions in Arduino IDE -->
+        <div class="p-4 bg-slate-800/60 border border-slate-700 rounded-xl text-xs space-y-2">
+          <b class="text-emerald-400 text-sm">⚙️ การตั้งค่าในโปรแกรม Arduino IDE ก่อนกดอัปโหลด:</b>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-slate-300">
+            <div>• <b>Board:</b> <code class="text-amber-300">ESP32 Dev Module</code></div>
+            <div>• <b>Upload Speed:</b> <code class="text-amber-300">460800</code> หรือ <code class="text-amber-300">115200</code></div>
+            <div>• <b>Library ที่ต้องติดตั้ง:</b> <code class="text-amber-300">ESP32Servo</code> (โดย Kevin Harrington)</div>
+          </div>
+        </div>
+
+        <!-- Code Block Container -->
+        <div class="relative rounded-xl overflow-hidden border border-slate-700">
+          <div class="bg-slate-950 px-4 py-2 border-b border-slate-800 flex justify-between items-center text-xs text-slate-400">
+            <span class="font-mono">FireFightingRobot_Relay_ESP32.ino (652 บรรทัด)</span>
+            <span class="text-slate-500">UTF-8 • C++ / Arduino</span>
+          </div>
+          <pre class="code-box p-4 text-xs md:text-sm text-slate-300 overflow-x-auto max-h-[600px] leading-relaxed"><code id="arduino-source-code">/*
+  ==============================================================
+  โปรเจกต์: หุ่นยนต์กู้ภัยดับเพลิงอัจฉริยะ (ESP32 Full Manual Control Console)
+  เวอร์ชัน: 100% Manual Control + Smart Telemetry Radar Dashboard
+  ==============================================================
+*/
+
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;DNSServer.h&gt;
+#include &lt;ESP32Servo.h&gt;
+#include &quot;esp32-hal-cpu.h&quot;
+
+// -------------------------------------------------------------
+// 1. กำหนดขาพิน
+// -------------------------------------------------------------
+const int PIN_RELAY_DRIVE = 18;  // K1 คุมมอเตอร์ล้อ 4WD (Active LOW)
+const int PIN_RELAY_PUMP  = 19;  // K2 คุมปั๊มน้ำดับเพลิง (Active LOW)
+
+#define RELAY_ON  LOW
+#define RELAY_OFF HIGH
+
+const int PIN_FLAME_LEFT   = 35; // เซนเซอร์เปลวไฟ ซ้าย
+const int PIN_FLAME_CENTER = 32; // เซนเซอร์เปลวไฟ กลาง
+const int PIN_FLAME_RIGHT  = 33; // เซนเซอร์เปลวไฟ ขวา
+
+const int PIN_MQ_SENSOR    = 34; // เซนเซอร์แก๊ส/ควัน Analog ADC1
+const int PIN_TRIG         = 25; // HC-SR04 อัลตราโซนิก Trig
+const int PIN_ECHO         = 26; // HC-SR04 อัลตราโซนิก Echo
+const int PIN_SERVO        = 13; // SG90 เซอร์โวหัวฉีด
+
+// -------------------------------------------------------------
+// 2. Wi-Fi &amp; Web Server &amp; DNS Captive Portal
+// -------------------------------------------------------------
+const char ssid[] = &quot;FireRobot-WiFi&quot;;
+const char pass[] = &quot;12345678&quot;;
+
+const byte DNS_PORT = 53;
+DNSServer dnsServer;
+
+WebServer server(80);
+Servo nozzleServo;
+
+// สถานะการทำงานโหมด Manual 100%
+bool driveRunning       = false;   // สวิตช์เดินหน้า
+bool pumpRunning        = false;   // สวิตช์ปั๊มน้ำ
+unsigned long pumpPulseEndTime = 0;// ตัวจับเวลาฉีดน้ำสั้น
+
+int servoPos = 90; // มุมหัวฉีดตรรกะปัจจุบัน (90° = หน้าตรง, 45° = ซ้าย, 135° = ขวา)
+
+// ตัวแปรแคชเซนเซอร์แบบ Time-Sliced ประหยัดไฟและไม่หน่วงระบบ
+unsigned long lastSonarTime = 0;
+long cachedDistance = 999;
+
+unsigned long lastMQTime = 0;
+int cachedMQ = 0;
+
+// -------------------------------------------------------------
+// 3. ฟังก์ชันฮาร์ดแวร์
+// -------------------------------------------------------------
+long getDistanceCM() {
+  unsigned long now = millis();
+  if (now - lastSonarTime &gt; 80) {
+    lastSonarTime = now;
+    digitalWrite(PIN_TRIG, LOW);
+    delayMicroseconds(2);
+    digitalWrite(PIN_TRIG, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(PIN_TRIG, LOW);
+    long duration = pulseIn(PIN_ECHO, HIGH, 12000); // 12ms timeout (~200 cm)
+    
+    // กรองคลื่นสะท้อนหลอก (&lt; 4cm หรือ 0)
+    if (duration == 0 || duration &lt; 240) {
+      cachedDistance = 999;
+    } else {
+      cachedDistance = duration * 0.034 / 2;
+    }
+  }
+  return cachedDistance;
+}
+
+int getMQValue() {
+  unsigned long now = millis();
+  if (now - lastMQTime &gt; 500) {
+    lastMQTime = now;
+    cachedMQ = analogRead(PIN_MQ_SENSOR);
+  }
+  return cachedMQ;
+}
+
+void stopMotors() {
+  digitalWrite(PIN_RELAY_DRIVE, RELAY_OFF);
+}
+
+void forward() {
+  digitalWrite(PIN_RELAY_DRIVE, RELAY_ON);
+}
+
+void applyPumpHardware(bool on) {
+  digitalWrite(PIN_RELAY_PUMP, on ? RELAY_ON : RELAY_OFF);
+  digitalWrite(2, on ? HIGH : LOW);
+}
+
+void setServoAngle(int angle) {
+  servoPos = constrain(angle, 30, 150);
+  // กลับทิศทางเซอร์โว (180 - servoPos) ให้สอดคล้องกับการติดตั้งหัวฉีดทางกายภาพ
+  int physicalAngle = 180 - servoPos;
+  nozzleServo.write(physicalAngle);
+}
+
+// -------------------------------------------------------------
+// 4. หน้าเว็บ Web UI Console แบบ Manual Control 100% สวยงาม ใช้งานง่าย
+// -------------------------------------------------------------
+const char HTML_PAGE[] PROGMEM = R&quot;rawliteral(
+&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;th&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;UTF-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0, user-scalable=no&quot;&gt;
+  &lt;title&gt;Firefighting Robot - Manual Console&lt;/title&gt;
+  &lt;style&gt;
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, sans-serif; background: #0b132b; color: #f8fafc; text-align: center; margin: 0; padding: 12px; }
+    h1 { color: #f87171; font-size: 20px; margin: 4px 0 2px 0; }
+    .subtitle { color: #94a3b8; font-size: 12px; margin-bottom: 10px; }
+    .card { background: #1c2541; border-radius: 14px; padding: 12px; max-width: 380px; margin: 8px auto; box-shadow: 0 4px 14px rgba(0,0,0,0.35); border: 1px solid #3a506b; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: bold; font-size: 14px; }
+    .badge { padding: 4px 10px; border-radius: 10px; font-size: 12px; }
+    .badge-off { background: #475569; color: #cbd5e1; }
+    .badge-on  { background: #10b981; color: #022c22; font-weight: bold; }
+    .badge-warn{ background: #f59e0b; color: #451a03; font-weight: bold; }
+    .badge-danger{ background: #ef4444; color: #ffffff; font-weight: bold; animation: pulse 0.8s infinite; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+    .btn { width: 100%; font-size: 16px; font-weight: bold; padding: 13px; border: none; border-radius: 10px; margin: 4px 0; cursor: pointer; transition: transform 0.08s, opacity 0.08s; user-select: none; }
+    .btn:active { transform: scale(0.97); opacity: 0.85; }
+    .btn-green  { background: #10b981; color: #022c22; }
+    .btn-red    { background: #ef4444; color: #ffffff; }
+    .btn-blue   { background: #3b82f6; color: #ffffff; }
+    .btn-purple { background: #8b5cf6; color: #ffffff; padding: 11px 6px; font-size: 14px; border-radius: 8px; }
+    .btn-stop-all { background: #dc2626; color: #fff; font-size: 17px; padding: 14px; border: 2px solid #fca5a5; }
+    .flame-banner { background: #7f1d1d; border: 2px solid #ef4444; border-radius: 10px; padding: 10px; margin: 8px 0; font-size: 14px; font-weight: bold; color: #fecaca; display: none; animation: pulse 1s infinite; }
+    .sensor-box { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; }
+    .sensor-item { background: #0b132b; padding: 8px 4px; border-radius: 8px; border: 1px solid #3a506b; font-size: 13px; }
+    .dir-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 8px 0; }
+    .slider { width: 100%; height: 8px; border-radius: 5px; background: #334155; outline: none; margin: 10px 0; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;🚒 หุ่นยนต์ดับเพลิง 4WD&lt;/h1&gt;
+  &lt;div class=&quot;subtitle&quot;&gt;🎮 โหมดควบคุมด้วยมือ 100% (Manual Control)&lt;/div&gt;
+
+  &lt;!-- แบนเนอร์เตือนเมื่อเซนเซอร์ตรวจพบเปลวไฟ --&gt;
+  &lt;div id=&quot;flame-alert&quot; class=&quot;flame-banner&quot;&gt;
+    🔥 ตรวจพบเปลวไฟ! กรุณาเล็งหัวฉีดและกดยิงน้ำ
+  &lt;/div&gt;
+
+  &lt;!-- 1. ส่วนควบคุมการขับเคลื่อนล้อ (Drive) --&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div class=&quot;row&quot;&gt;
+      &lt;span&gt;🚗 ควบคุมการเคลื่อนที่ (4WD Drive)&lt;/span&gt;
+      &lt;span id=&quot;badge-drive&quot; class=&quot;badge badge-off&quot;&gt;จอดนิ่ง&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;button id=&quot;btn-drive&quot; class=&quot;btn btn-green&quot; onclick=&quot;toggleDrive()&quot;&gt;▶️ กดเปิดให้รถวิ่งเดินหน้า (DRIVE ON)&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- 2. ส่วนควบคุมทิศทางหัวฉีดดับเพลิง (Servo Nozzle) --&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div class=&quot;row&quot;&gt;
+      &lt;span&gt;🎯 ทิศทางหัวฉีดดับเพลิง (Servo Aim)&lt;/span&gt;
+      &lt;span id=&quot;badge-servo&quot; class=&quot;badge badge-on&quot;&gt;ตรง (90°)&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;dir-grid&quot;&gt;
+      &lt;button class=&quot;btn btn-purple&quot; onclick=&quot;sendCmd(&#x27;servo_left&#x27;)&quot;&gt;↖️ หันซ้าย (45°)&lt;/button&gt;
+      &lt;button class=&quot;btn btn-purple&quot; onclick=&quot;sendCmd(&#x27;servo_center&#x27;)&quot;&gt;⬆️ หันตรง (90°)&lt;/button&gt;
+      &lt;button class=&quot;btn btn-purple&quot; onclick=&quot;sendCmd(&#x27;servo_right&#x27;)&quot;&gt;↗️ หันขวา (135°)&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div style=&quot;font-size: 12px; color: #94a3b8; text-align: left; margin-top: 6px;&quot;&gt;
+      ปรับองศาละเอียด: &lt;b id=&quot;angle-disp&quot; style=&quot;color:#a78bfa;&quot;&gt;90°&lt;/b&gt;
+    &lt;/div&gt;
+    &lt;input type=&quot;range&quot; min=&quot;30&quot; max=&quot;150&quot; value=&quot;90&quot; class=&quot;slider&quot; id=&quot;servo-slider&quot; oninput=&quot;onSliderMove(this.value)&quot;&gt;
+    &lt;button class=&quot;btn&quot; style=&quot;background:#4338ca; color:#e0e7ff; font-size:13px; padding:9px; margin-top:4px;&quot; onclick=&quot;sendCmd(&#x27;aim_flame&#x27;)&quot;&gt;🎯 กดปุ่มนี้เพื่อหันหัวฉีดหาไฟอัตโนมัติ (Aim Assist)&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- 3. ส่วนควบคุมระบบปั๊มน้ำดับเพลิง (Pump) --&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div class=&quot;row&quot;&gt;
+      &lt;span&gt;💧 ปั๊มน้ำดับเพลิง (Water Pump K2)&lt;/span&gt;
+      &lt;span id=&quot;badge-pump&quot; class=&quot;badge badge-off&quot;&gt;ปิดอยู่&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;button id=&quot;btn-pump&quot; class=&quot;btn btn-blue&quot; onclick=&quot;togglePump()&quot;&gt;💧 เปิดปั๊มน้ำ (PUMP ON)&lt;/button&gt;
+    &lt;button class=&quot;btn&quot; style=&quot;background:#334155; color:#cbd5e1; font-size:13px; padding:10px;&quot; onclick=&quot;sendCmd(&#x27;pulse_pump&#x27;)&quot;&gt;⏱️ ทดสอบฉีดน้ำสั้น (2 วินาที)&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- 4. ปุ่มหยุดฉุกเฉินทุกอย่าง (Emergency Stop) --&gt;
+  &lt;div class=&quot;card&quot; style=&quot;padding: 8px;&quot;&gt;
+    &lt;button class=&quot;btn btn-stop-all&quot; onclick=&quot;sendCmd(&#x27;stop_all&#x27;)&quot;&gt;🛑 สั่งหยุดทุกอย่างทันที (ALL STOP)&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- 5. หน้าปัดตรวจวัดเซนเซอร์อัจฉริยะ (Smart Telemetry Dashboard) --&gt;
+  &lt;div class=&quot;card&quot; style=&quot;font-size: 13px;&quot;&gt;
+    &lt;div style=&quot;font-weight: bold; color: #38bdf8; margin-bottom: 6px; text-align: left;&quot;&gt;📡 หน้าปัดเรดาร์เซนเซอร์สด (Live Telemetry)&lt;/div&gt;
+    
+    &lt;div style=&quot;font-size: 12px; color: #94a3b8; text-align: left; margin-bottom: 4px;&quot;&gt;เรดาร์ตรวจจับเปลวไฟ (3 ทิศทาง):&lt;/div&gt;
+    &lt;div class=&quot;sensor-box&quot;&gt;
+      &lt;div class=&quot;sensor-item&quot;&gt;ซ้าย: &lt;b id=&quot;fl&quot; style=&quot;color:#10b981;&quot;&gt;ปกติ&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;sensor-item&quot;&gt;กลาง: &lt;b id=&quot;fc&quot; style=&quot;color:#10b981;&quot;&gt;ปกติ&lt;/b&gt;&lt;/div&gt;
+      &lt;div class=&quot;sensor-item&quot;&gt;ขวา: &lt;b id=&quot;fr&quot; style=&quot;color:#10b981;&quot;&gt;ปกติ&lt;/b&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div style=&quot;display:flex; justify-content:space-between; margin-top:8px; padding:8px; background:#0b132b; border-radius:8px; border:1px solid #3a506b;&quot;&gt;
+      &lt;div style=&quot;text-align: left;&quot;&gt;
+        &lt;div&gt;📏 ระยะวัตถุหน้ารถ:&lt;/div&gt;
+        &lt;b id=&quot;dist&quot; style=&quot;color:#38bdf8; font-size:16px;&quot;&gt;-- cm&lt;/b&gt;
+        &lt;div id=&quot;dist-hint&quot; style=&quot;font-size:11px; color:#10b981;&quot;&gt;ปลอดภัย&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div style=&quot;text-align: right;&quot;&gt;
+        &lt;div&gt;💨 เซนเซอร์ควัน/แก๊ส:&lt;/div&gt;
+        &lt;b id=&quot;mq&quot; style=&quot;color:#f59e0b; font-size:16px;&quot;&gt;0&lt;/b&gt;
+        &lt;div id=&quot;mq-hint&quot; style=&quot;font-size:11px; color:#10b981;&quot;&gt;อากาศปกติ&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    let isFetching = false;
+    let isUserDraggingSlider = false;
+    let currentDrive = false;
+    let currentPump  = false;
+
+    function toggleDrive() {
+      sendCmd(currentDrive ? &#x27;drive_off&#x27; : &#x27;drive_on&#x27;);
+    }
+
+    function togglePump() {
+      sendCmd(currentPump ? &#x27;pump_off&#x27; : &#x27;pump_on&#x27;);
+    }
+
+    function sendCmd(action) {
+      fetch(&#x27;/api?cmd=&#x27; + action, { cache: &#x27;no-cache&#x27; })
+        .then(r =&gt; r.json())
+        .then(data =&gt; updateUI(data))
+        .catch(() =&gt; {});
+    }
+
+    function onSliderMove(val) {
+      isUserDraggingSlider = true;
+      document.getElementById(&#x27;angle-disp&#x27;).innerText = val + &#x27;°&#x27;;
+      fetch(&#x27;/api?cmd=servo_angle&amp;val=&#x27; + val, { cache: &#x27;no-cache&#x27; })
+        .then(r =&gt; r.json())
+        .then(data =&gt; updateUI(data))
+        .catch(()=&gt;{});
+      setTimeout(() =&gt; { isUserDraggingSlider = false; }, 600);
+    }
+
+    function updateUI(d) {
+      currentDrive = d.drive;
+      currentPump  = d.pump;
+
+      // 1. Drive
+      const bD = document.getElementById(&#x27;btn-drive&#x27;);
+      const badgeD = document.getElementById(&#x27;badge-drive&#x27;);
+      if (d.drive) {
+        badgeD.innerText = &#x27;กำลังวิ่งเดินหน้า&#x27;;
+        badgeD.className = &#x27;badge badge-on&#x27;;
+        bD.innerText = &#x27;⏹️ ปิดสวิตช์หยุดรถ (STOP)&#x27;;
+        bD.className = &#x27;btn btn-red&#x27;;
+      } else {
+        badgeD.innerText = &#x27;จอดนิ่ง&#x27;;
+        badgeD.className = &#x27;badge badge-off&#x27;;
+        bD.innerText = &#x27;▶️ เปิดให้รถเดินหน้า (DRIVE ON)&#x27;;
+        bD.className = &#x27;btn btn-green&#x27;;
+      }
+
+      // 2. Pump
+      const bP = document.getElementById(&#x27;btn-pump&#x27;);
+      const badgeP = document.getElementById(&#x27;badge-pump&#x27;);
+      if (d.pump) {
+        badgeP.innerText = &#x27;💦 กำลังฉีดพ่นน้ำ!&#x27;;
+        badgeP.className = &#x27;badge badge-on&#x27;;
+        bP.innerText = &#x27;🛑 ปิดปั๊มน้ำ (PUMP OFF)&#x27;;
+        bP.className = &#x27;btn btn-red&#x27;;
+      } else {
+        badgeP.innerText = &#x27;ปั๊มปิด&#x27;;
+        badgeP.className = &#x27;badge badge-off&#x27;;
+        bP.innerText = &#x27;💧 เปิดปั๊มน้ำ (PUMP ON)&#x27;;
+        bP.className = &#x27;btn btn-blue&#x27;;
+      }
+
+      // 3. Servo Angle Display
+      const badgeS = document.getElementById(&#x27;badge-servo&#x27;);
+      let dirTxt = &#x27;ตรง (&#x27; + d.servoAngle + &#x27;°)&#x27;;
+      if (d.servoAngle &lt; 75) dirTxt = &#x27;ซ้าย (&#x27; + d.servoAngle + &#x27;°)&#x27;;
+      else if (d.servoAngle &gt; 105) dirTxt = &#x27;ขวา (&#x27; + d.servoAngle + &#x27;°)&#x27;;
+      badgeS.innerText = dirTxt;
+
+      if (!isUserDraggingSlider) {
+        document.getElementById(&#x27;servo-slider&#x27;).value = d.servoAngle;
+        document.getElementById(&#x27;angle-disp&#x27;).innerText = d.servoAngle + &#x27;°&#x27;;
+      }
+
+      // 4. Flame Radar &amp; Alert Banner
+      const alertBox = document.getElementById(&#x27;flame-alert&#x27;);
+      const hasFlame = (d.flameL || d.flameC || d.flameR);
+      if (hasFlame) {
+        let txt = &#x27;🔥 ตรวจพบเปลวไฟทาง: &#x27;;
+        if (d.flameL) txt += &#x27;[ซ้าย] &#x27;;
+        if (d.flameC) txt += &#x27;[กลาง] &#x27;;
+        if (d.flameR) txt += &#x27;[ขวา] &#x27;;
+        alertBox.innerText = txt + &#x27; (เล็งหัวฉีดแล้วกดยิงน้ำได้เลย)&#x27;;
+        alertBox.style.display = &#x27;block&#x27;;
+      } else {
+        alertBox.style.display = &#x27;none&#x27;;
+      }
+
+      document.getElementById(&#x27;fl&#x27;).innerText = d.flameL ? &#x27;🔥 เจอไฟ&#x27; : &#x27;ปกติ&#x27;;
+      document.getElementById(&#x27;fl&#x27;).style.color = d.flameL ? &#x27;#f87171&#x27; : &#x27;#10b981&#x27;;
+      document.getElementById(&#x27;fc&#x27;).innerText = d.flameC ? &#x27;🔥 เจอไฟ&#x27; : &#x27;ปกติ&#x27;;
+      document.getElementById(&#x27;fc&#x27;).style.color = d.flameC ? &#x27;#f87171&#x27; : &#x27;#10b981&#x27;;
+      document.getElementById(&#x27;fr&#x27;).innerText = d.flameR ? &#x27;🔥 เจอไฟ&#x27; : &#x27;ปกติ&#x27;;
+      document.getElementById(&#x27;fr&#x27;).style.color = d.flameR ? &#x27;#f87171&#x27; : &#x27;#10b981&#x27;;
+
+      // 5. Distance Telemetry
+      const distEl = document.getElementById(&#x27;dist&#x27;);
+      const distHint = document.getElementById(&#x27;dist-hint&#x27;);
+      if (d.dist &gt; 250) {
+        distEl.innerText = &#x27;&gt;250 cm&#x27;;
+        distHint.innerText = &#x27;ทางโล่ง ปลอดภัย&#x27;;
+        distHint.style.color = &#x27;#10b981&#x27;;
+      } else {
+        distEl.innerText = d.dist + &#x27; cm&#x27;;
+        if (d.dist &lt; 12) {
+          distHint.innerText = &#x27;⚠️ ประชิดวัตถุมาก (ระวังชน)&#x27;;
+          distHint.style.color = &#x27;#ef4444&#x27;;
+        } else if (d.dist &lt;= 25) {
+          distHint.innerText = &#x27;🎯 ระยะประชิด (เหมาะแก่การฉีดน้ำ)&#x27;;
+          distHint.style.color = &#x27;#38bdf8&#x27;;
+        } else {
+          distHint.innerText = &#x27;ทางโล่ง ปลอดภัย&#x27;;
+          distHint.style.color = &#x27;#10b981&#x27;;
+        }
+      }
+
+      // 6. MQ Smoke Telemetry
+      const mqEl = document.getElementById(&#x27;mq&#x27;);
+      const mqHint = document.getElementById(&#x27;mq-hint&#x27;);
+      mqEl.innerText = d.mq;
+      if (d.mq &gt; 1200) {
+        mqHint.innerText = &#x27;🚨 ตรวจพบควันหนาแน่น!&#x27;;
+        mqHint.style.color = &#x27;#ef4444&#x27;;
+      } else if (d.mq &gt; 500) {
+        mqHint.innerText = &#x27;⚠️ เริ่มมีควัน/แก๊ส&#x27;;
+        mqHint.style.color = &#x27;#f59e0b&#x27;;
+      } else {
+        mqHint.innerText = &#x27;อากาศปกติ&#x27;;
+        mqHint.style.color = &#x27;#10b981&#x27;;
+      }
+    }
+
+    function fetchStatus() {
+      if (document.hidden) return;
+      if (isFetching) return;
+      isFetching = true;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() =&gt; controller.abort(), 1200);
+
+      fetch(&#x27;/status&#x27;, { signal: controller.signal, cache: &#x27;no-cache&#x27; })
+        .then(r =&gt; r.json())
+        .then(data =&gt; {
+          clearTimeout(timeoutId);
+          updateUI(data);
+          isFetching = false;
+        })
+        .catch(() =&gt; {
+          clearTimeout(timeoutId);
+          isFetching = false;
+        });
+    }
+
+    setInterval(fetchStatus, 1200);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+)rawliteral&quot;;
+
+// -------------------------------------------------------------
+// 5. Web Server Handlers (ตอบกลับสถานะ JSON แบบฉับไว)
+// -------------------------------------------------------------
+void sendStatusJson() {
+  server.sendHeader(&quot;Connection&quot;, &quot;close&quot;);
+  server.sendHeader(&quot;Cache-Control&quot;, &quot;no-cache&quot;);
+
+  bool fL = (digitalRead(PIN_FLAME_LEFT) == LOW);
+  bool fC = (digitalRead(PIN_FLAME_CENTER) == LOW);
+  bool fR = (digitalRead(PIN_FLAME_RIGHT) == LOW);
+  int mqVal = getMQValue();
+  long dist = getDistanceCM();
+
+  bool isPumpOn = pumpRunning || (pumpPulseEndTime &gt; 0 &amp;&amp; millis() &lt; pumpPulseEndTime);
+
+  String json = &quot;{&quot;;
+  json += &quot;\&quot;drive\&quot;:&quot; + String(driveRunning ? &quot;true&quot; : &quot;false&quot;) + &quot;,&quot;;
+  json += &quot;\&quot;pump\&quot;:&quot; + String(isPumpOn ? &quot;true&quot; : &quot;false&quot;) + &quot;,&quot;;
+  json += &quot;\&quot;servoAngle\&quot;:&quot; + String(servoPos) + &quot;,&quot;;
+  json += &quot;\&quot;flameL\&quot;:&quot; + String(fL ? &quot;true&quot; : &quot;false&quot;) + &quot;,&quot;;
+  json += &quot;\&quot;flameC\&quot;:&quot; + String(fC ? &quot;true&quot; : &quot;false&quot;) + &quot;,&quot;;
+  json += &quot;\&quot;flameR\&quot;:&quot; + String(fR ? &quot;true&quot; : &quot;false&quot;) + &quot;,&quot;;
+  json += &quot;\&quot;mq\&quot;:&quot; + String(mqVal) + &quot;,&quot;;
+  json += &quot;\&quot;dist\&quot;:&quot; + String(dist);
+  json += &quot;}&quot;;
+
+  server.send(200, &quot;application/json&quot;, json);
+}
+
+void handleRoot() {
+  server.sendHeader(&quot;Connection&quot;, &quot;close&quot;);
+  server.send(200, &quot;text/html&quot;, HTML_PAGE);
+}
+
+void handleAndroid204() {
+  server.send(204, &quot;text/plain&quot;, &quot;&quot;);
+}
+
+void handleAppleSuccess() {
+  server.send(200, &quot;text/html&quot;, &quot;&lt;HTML&gt;&lt;HEAD&gt;&lt;TITLE&gt;Success&lt;/TITLE&gt;&lt;/HEAD&gt;&lt;BODY&gt;Success&lt;/BODY&gt;&lt;/HTML&gt;&quot;);
+}
+
+void handleNotFound() {
+  server.send(404, &quot;text/plain&quot;, &quot;Not Found&quot;);
+}
+
+void handleApi() {
+  if (server.hasArg(&quot;cmd&quot;)) {
+    String cmd = server.arg(&quot;cmd&quot;);
+    
+    // คำสั่งขับเคลื่อน
+    if (cmd == &quot;drive_on&quot;) {
+      driveRunning = true;
+    }
+    else if (cmd == &quot;drive_off&quot;) {
+      driveRunning = false;
+      stopMotors();
+    }
+    else if (cmd == &quot;toggle_drive&quot;) {
+      driveRunning = !driveRunning;
+      if (!driveRunning) stopMotors();
+    }
+    
+    // คำสั่งปั๊มน้ำ
+    else if (cmd == &quot;pump_on&quot;) {
+      pumpRunning = true;
+      pumpPulseEndTime = 0;
+    }
+    else if (cmd == &quot;pump_off&quot;) {
+      pumpRunning = false;
+      pumpPulseEndTime = 0;
+      applyPumpHardware(false);
+    }
+    else if (cmd == &quot;toggle_pump&quot;) {
+      pumpRunning = !pumpRunning;
+      pumpPulseEndTime = 0;
+      if (!pumpRunning) applyPumpHardware(false);
+    }
+    else if (cmd == &quot;pulse_pump&quot;) {
+      pumpRunning = true;
+      pumpPulseEndTime = millis() + 2000;
+    }
+    
+    // คำสั่งทิศทางหัวฉีด
+    else if (cmd == &quot;servo_left&quot;) {
+      setServoAngle(45);
+    }
+    else if (cmd == &quot;servo_center&quot;) {
+      setServoAngle(90);
+    }
+    else if (cmd == &quot;servo_right&quot;) {
+      setServoAngle(135);
+    }
+    else if (cmd == &quot;servo_angle&quot; &amp;&amp; server.hasArg(&quot;val&quot;)) {
+      setServoAngle(server.arg(&quot;val&quot;).toInt());
+    }
+    // ตัวช่วยเล็งหัวฉีดตามไฟ (Aim Assist)
+    else if (cmd == &quot;aim_flame&quot;) {
+      bool fL = (digitalRead(PIN_FLAME_LEFT) == LOW);
+      bool fC = (digitalRead(PIN_FLAME_CENTER) == LOW);
+      bool fR = (digitalRead(PIN_FLAME_RIGHT) == LOW);
+      if (fL &amp;&amp; !fR &amp;&amp; !fC) setServoAngle(45);
+      else if (fR &amp;&amp; !fL &amp;&amp; !fC) setServoAngle(135);
+      else if (fC) setServoAngle(90);
+    }
+    
+    // หยุดฉุกเฉินทุกอย่าง
+    else if (cmd == &quot;stop_all&quot;) {
+      driveRunning     = false;
+      pumpRunning      = false;
+      pumpPulseEndTime = 0;
+      stopMotors();
+      applyPumpHardware(false);
+      setServoAngle(90);
+    }
+  }
+  sendStatusJson();
+}
+
+void handleStatus() {
+  sendStatusJson();
+}
+
+// -------------------------------------------------------------
+// 6. SETUP
+// -------------------------------------------------------------
+void setup() {
+  Serial.begin(115200);
+
+  // 0. ลดความถี่ CPU เหลือ 80 MHz เพื่อลดอุณหภูมิและความร้อนสะสมลงเกิน 50%
+  setCpuFrequencyMhz(80);
+
+  // 1. ตั้งค่ารีเลย์
+  digitalWrite(PIN_RELAY_DRIVE, RELAY_OFF);
+  digitalWrite(PIN_RELAY_PUMP,  RELAY_OFF);
+  pinMode(PIN_RELAY_DRIVE, OUTPUT);
+  pinMode(PIN_RELAY_PUMP,  OUTPUT);
+  stopMotors();
+  applyPumpHardware(false);
+
+  // 2. เซนเซอร์
+  pinMode(PIN_FLAME_LEFT,   INPUT);
+  pinMode(PIN_FLAME_CENTER, INPUT);
+  pinMode(PIN_FLAME_RIGHT,  INPUT);
+  pinMode(PIN_MQ_SENSOR,    INPUT);
+
+  pinMode(PIN_TRIG, OUTPUT);
+  pinMode(PIN_ECHO, INPUT);
+  digitalWrite(PIN_TRIG, LOW);
+
+  pinMode(2, OUTPUT);
+  digitalWrite(2, LOW);
+
+  // 3. เซอร์โว SG90
+  ESP32PWM::allocateTimer(0);
+  ESP32PWM::allocateTimer(1);
+  ESP32PWM::allocateTimer(2);
+  ESP32PWM::allocateTimer(3);
+  nozzleServo.setPeriodHertz(50);
+  nozzleServo.attach(PIN_SERVO, 500, 2400);
+  setServoAngle(90); // หันตรงกลางเริ่มต้น
+
+  // 4. Wi-Fi SoftAP พร้อมระบบระบายความร้อนและประหยัดกำลังไฟ
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(ssid, pass);
+  delay(100);
+
+  // ปรับกำลังส่งเป็น 17 dBm เพื่อป้องกันไอซีเรกูเลเตอร์ร้อนจัด
+  WiFi.setTxPower(WIFI_POWER_17dBm);
+
+  IPAddress IP = WiFi.softAPIP();
+
+  // เริ่มต้น DNS Server ดักจับคำขอเช็กเน็ตจากมือถือ
+  dnsServer.start(DNS_PORT, &quot;*&quot;, IP);
+
+  Serial.println(&quot;\n==========================================&quot;);
+  Serial.println(&quot;  หุ่นยนต์ดับเพลิง (Full Manual Control Console)&quot;);
+  Serial.print(&quot;  Wi-Fi SSID: &quot;); Serial.println(ssid);
+  Serial.print(&quot;  URL: http://&quot;); Serial.println(IP);
+  Serial.println(&quot;==========================================&quot;);
+
+  // Web Server Routes
+  server.on(&quot;/&quot;, handleRoot);
+  server.on(&quot;/api&quot;, handleApi);
+  server.on(&quot;/status&quot;, handleStatus);
+
+  // Captive Portal Endpoints (Android, iOS, Windows)
+  server.on(&quot;/generate_204&quot;, handleAndroid204);
+  server.on(&quot;/gen_204&quot;, handleAndroid204);
+  server.on(&quot;/hotspot-detect.html&quot;, handleAppleSuccess);
+  server.on(&quot;/canonical.html&quot;, handleAndroid204);
+  server.on(&quot;/connecttest.txt&quot;, handleAndroid204);
+  server.onNotFound(handleNotFound);
+
+  server.begin();
+}
+
+// -------------------------------------------------------------
+// 7. LOOP
+// -------------------------------------------------------------
+void loop() {
+  dnsServer.processNextRequest();
+  server.handleClient();
+
+  // ตัวจับเวลา Pulse ปั๊มน้ำ
+  if (pumpPulseEndTime &gt; 0 &amp;&amp; millis() &gt;= pumpPulseEndTime) {
+    pumpPulseEndTime = 0;
+    pumpRunning = false;
+  }
+
+  // คำสั่งผ่าน Serial Monitor
+  if (Serial.available()) {
+    char c = Serial.read();
+    if (c == &#x27;D&#x27; || c == &#x27;d&#x27;) {
+      driveRunning = !driveRunning;
+      if (!driveRunning) stopMotors();
+    } else if (c == &#x27;P&#x27; || c == &#x27;p&#x27;) {
+      pumpRunning = !pumpRunning;
+      pumpPulseEndTime = 0;
+      if (!pumpRunning) applyPumpHardware(false);
+    } else if (c == &#x27;L&#x27; || c == &#x27;l&#x27;) {
+      setServoAngle(45);
+      Serial.println(&quot;[CMD] SERVO AIM LEFT&quot;);
+    } else if (c == &#x27;C&#x27; || c == &#x27;c&#x27;) {
+      setServoAngle(90);
+      Serial.println(&quot;[CMD] SERVO AIM CENTER&quot;);
+    } else if (c == &#x27;R&#x27; || c == &#x27;r&#x27;) {
+      setServoAngle(135);
+      Serial.println(&quot;[CMD] SERVO AIM RIGHT&quot;);
+    } else if (c == &#x27;S&#x27; || c == &#x27;s&#x27;) {
+      driveRunning     = false;
+      pumpRunning      = false;
+      pumpPulseEndTime = 0;
+      stopMotors();
+      applyPumpHardware(false);
+      setServoAngle(90);
+      Serial.println(&quot;[CMD] STOP ALL&quot;);
+    }
+  }
+
+  // -----------------------------------------------------------
+  // ระบบขับเคลื่อนล้อ (ควบคุมด้วยมือ 100%)
+  // -----------------------------------------------------------
+  if (driveRunning) {
+    forward();
+  } else {
+    stopMotors();
+  }
+
+  // -----------------------------------------------------------
+  // ระบบปั๊มน้ำ (ควบคุมด้วยมือ 100%)
+  // -----------------------------------------------------------
+  bool isPumpActive = pumpRunning || (pumpPulseEndTime &gt; 0 &amp;&amp; millis() &lt; pumpPulseEndTime);
+  applyPumpHardware(isPumpActive);
+
+  // Telemetry สตรีมออกทาง Serial ทุก 1 วินาที
+  static unsigned long lastDebug = 0;
+  if (millis() - lastDebug &gt; 1000) {
+    lastDebug = millis();
+    long d = getDistanceCM();
+    int clients = WiFi.softAPgetStationNum();
+    uint32_t freeMem = ESP.getFreeHeap();
+    unsigned long upSec = millis() / 1000;
+    Serial.printf(&quot;[TELEMETRY] Up:%lus | Heap:%u | Clients:%d | Drive:%d | Pump:%d | Servo:%d° | Dist:%ldcm\n&quot;,
+                  upSec, freeMem, clients, driveRunning, pumpRunning, servoPos, d);
+  }
+}
+</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- TAB 6: วิธีแก้ปัญหา (Troubleshooting) -->
+    <!-- ======================================================== -->
+    <section id="tab-troubleshoot" class="space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <span>🛠️</span> คู่มือแก้ไขปัญหาที่พบบ่อย (Troubleshooting & FAQs)
+          </h2>
+          <p class="text-slate-400 text-xs mt-1">
+            แนวทางแก้ปัญหาฮาร์ดแวร์ การจ่ายไฟ และการปรับแต่งเซนเซอร์
+          </p>
+        </div>
+
+        <div class="space-y-4 text-xs md:text-sm">
+          <!-- Issue 1 -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-2">
+            <div class="font-bold text-red-400 flex items-center gap-2 text-base">
+              <span>⚠️</span> 1. เซอร์โว (SG90) มีแค่เสียงจี่เบา ๆ แต่แกนไม่ยอมหมุน
+            </div>
+            <div class="text-slate-300 leading-relaxed space-y-1.5">
+              <p><b>สาเหตุที่ 1 (เจอบ่อยสุด 80%):</b> สายไฟเลี้ยงสีแดงของเซอร์โวเสียบอยู่ที่ขา <b>3V3</b> แรงดันไฟ 3.3V ไม่พอขับมอเตอร์ ทำให้ขดลวดสั่นจี่แต่ไม่มีแรงบิด<br>
+              👉 <b>วิธีแก้:</b> ย้ายสายสีแดงไปเสียบที่ขา <b>VIN (หรือรางไฟ 5.0V จาก Step-Down)</b></p>
+              <p><b>สาเหตุที่ 2:</b> สายยางน้ำรั้งตึง หรือตอนประกอบขันแขนพลาสติก (Horn) ชนเดือยลิมิตภายใน 0° หรือ 180°<br>
+              👉 <b>วิธีแก้:</b> ดึงแขนพลาสติกสีขาวที่ยึดหัวฉีดออกมาก่อน ปล่อยให้แกนมอเตอร์หมุนมาตรงกลาง (90°) แล้วค่อยเสียบแขนล็อกกลับเข้าไปใหม่ให้หันหน้าตรง</p>
+            </div>
+          </div>
+
+          <!-- Issue 2 -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-2">
+            <div class="font-bold text-amber-400 flex items-center gap-2 text-base">
+              <span>⚠️</span> 2. สัญญาณ Wi-Fi หลุดบ่อย หรือบอร์ด ESP32 ร้อนเร็ว
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              👉 <b>วิธีแก้ที่ทำแล้วในโค้ดล่าสุด:</b> ทางเราได้ปรับลดความถี่ CPU ของ ESP32 ลงเหลือ <b>80 MHz</b> (จากปกติ 240 MHz) และปรับลดกำลังส่ง Wi-Fi เป็น <b>17 dBm</b> ช่วยลดความร้อนลงกว่า 50% ทำให้เปิดทำงานต่อเนื่องได้ยาวนานโดยไม่สะสมความร้อนจนตัดการเชื่อมต่อ
+            </p>
+          </div>
+
+          <!-- Issue 3 -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-2">
+            <div class="font-bold text-blue-400 flex items-center gap-2 text-base">
+              <span>⚠️</span> 3. เซนเซอร์ตรวจจับเปลวไฟติดค้าง หรือไม่ยอมตอบสนอง
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              👉 <b>วิธีแก้:</b> บนตัวโมดูลเซนเซอร์เปลวไฟจะมีตัวต้านทานปรับค่าได้ (Trimpot) สีฟ้าพร้อมหัวน็อตทองเหลือง ให้ใช้ไขควงปากแบนขนาดเล็กหมุนปรับความไว (Sensitivity) ให้ไฟ LED ดวงที่ 2 ดับลงเมื่อไม่มีไฟ และจะติดสว่างเมื่อจุดไฟแช็กในระยะที่ต้องการ (ประมาณ 30-50 cm)
+            </p>
+          </div>
+
+          <!-- Issue 4 -->
+          <div class="p-5 bg-slate-800/60 border border-slate-700 rounded-xl space-y-2">
+            <div class="font-bold text-purple-400 flex items-center gap-2 text-base">
+              <span>⚠️</span> 4. รถไม่ยอมวิ่ง หรือปั๊มน้ำไม่ทำงานเมื่อกดปุ่ม
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              👉 <b>วิธีแก้:</b> สังเกตที่โมดูลรีเลย์ 2 ช่อง เมื่อกดปุ่ม <b>DRIVE ON</b> หรือ <b>PUMP ON</b> ไฟ LED สีแดงบนโมดูลรีเลย์จะต้องติดสว่างและมีเสียงหน้าสัมผัส "แต๊ก" หากไฟไม่ติดให้ตรวจสอบสาย GPIO 18, 19 และไฟเลี้ยง VCC/GND ของโมดูลรีเลย์ รวมถึงตรวจดูคลิปจัมเปอร์ <b>VCC-JDVCC</b> บนบอร์ดรีเลย์ว่าเสียบแน่นหรือไม่
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-800 space-y-1">
+      <div>หุ่นยนต์ดับเพลิงอัจฉริยะ ESP32 (Smart Firefighting Robot) &copy; 2026 • Exhibition Edition</div>
+      <div class="text-slate-600">เอกสารคู่มือโครงงานวิจัยและวิศวกรรมปัญญาประดิษฐ์ (AI & IoT Robotics)</div>
+    </footer>
+
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- STICKY FLOATING BOTTOM BAR FOR MOBILE EXHIBITION DEMO -->
+  <!-- ======================================================== -->
+  <div class="fixed bottom-0 left-0 right-0 p-3 bg-slate-950/95 backdrop-blur-md border-t border-red-500/40 z-50 flex items-center justify-between gap-3 shadow-2xl">
+    <div class="text-left pl-2 hidden sm:block">
+      <div class="text-white font-bold text-xs">🚒 หุ่นยนต์ดับเพลิง ESP32</div>
+      <div class="text-[11px] text-emerald-400 font-mono">Wi-Fi: FireRobot-WiFi</div>
+    </div>
+    <a href="http://192.168.4.1" target="_blank" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-sm md:text-base text-center shadow-lg border border-amber-300/60 transition active:scale-95">
+      🚀 กดเปิดหน้าจอควบคุม (192.168.4.1)
+    </a>
+  </div>
+
+  <script>
+    // Tab switching logic
+    function switchTab(tabId) {
+      const tabs = ['tab-cockpit', 'tab-simulator', 'tab-bom', 'tab-wiring', 'tab-code', 'tab-troubleshoot'];
+      tabs.forEach(id => {
+        const el = document.getElementById(id);
+        const btn = document.getElementById('btn-' + id);
+        if (id === tabId) {
+          el.classList.remove('hidden');
+          btn.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          btn.classList.remove('active');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Copy Code functionality
+    function copyCode() {
+      const codeText = document.getElementById('arduino-source-code').innerText;
+      navigator.clipboard.writeText(codeText).then(() => {
+        const btn = document.getElementById('btn-copy');
+        const btnText = document.getElementById('btn-copy-text');
+        btn.classList.add('copy-success');
+        btnText.innerText = 'คัดลอกโค้ดสำเร็จเรียบร้อย! ✓';
+        setTimeout(() => {
+          btn.classList.remove('copy-success');
+          btnText.innerText = 'คัดลอกโค้ดทั้งหมด (Copy)';
+        }, 2500);
+      }).catch(err => {
+        alert('ไม่สามารถคัดลอกได้: ' + err);
+      });
+    }
+
+    // Simulator Interactive Logic
+    let simDrive = false;
+    let simPump = false;
+    let simServo = 90;
+
+    function simToggleDrive() {
+      simDrive = !simDrive;
+      const btn = document.getElementById('sim-btn-drive');
+      const badge = document.getElementById('sim-badge-drive');
+      if (simDrive) {
+        badge.innerText = 'กำลังวิ่งเดินหน้า';
+        badge.className = 'px-2 py-0.5 bg-emerald-500 text-slate-950 font-bold rounded text-xs';
+        btn.innerText = '⏹️ สั่งหยุดรถ (STOP)';
+        btn.className = 'w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-xs transition';
+      } else {
+        badge.innerText = 'จอดนิ่ง';
+        badge.className = 'px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-xs';
+        btn.innerText = '▶️ กดเปิดให้รถวิ่งเดินหน้า (DRIVE ON)';
+        btn.className = 'w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-lg text-xs transition';
+      }
+    }
+
+    function simTogglePump() {
+      simPump = !simPump;
+      const btn = document.getElementById('sim-btn-pump');
+      const badge = document.getElementById('sim-badge-pump');
+      if (simPump) {
+        badge.innerText = '💦 กำลังฉีดพ่นน้ำ!';
+        badge.className = 'px-2 py-0.5 bg-blue-500 text-white font-bold rounded text-xs';
+        btn.innerText = '🛑 ปิดปั๊มน้ำ';
+        btn.className = 'py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded text-xs';
+      } else {
+        badge.innerText = 'ปิดอยู่';
+        badge.className = 'px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-xs';
+        btn.innerText = '💧 เปิดปั๊มน้ำ';
+        btn.className = 'py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded text-xs';
+      }
+    }
+
+    function simPulsePump() {
+      simPump = true;
+      document.getElementById('sim-badge-pump').innerText = '💦 ฉีดสั้น 2 วิ!';
+      document.getElementById('sim-badge-pump').className = 'px-2 py-0.5 bg-cyan-400 text-slate-950 font-bold rounded text-xs';
+      setTimeout(() => {
+        simPump = false;
+        document.getElementById('sim-badge-pump').innerText = 'ปิดอยู่';
+        document.getElementById('sim-badge-pump').className = 'px-2 py-0.5 bg-slate-700 text-slate-300 rounded text-xs';
+      }, 2000);
+    }
+
+    function simSetServo(angle) {
+      simServo = angle;
+      document.getElementById('sim-angle-text').innerText = angle + '°';
+      const badge = document.getElementById('sim-badge-servo');
+      if (angle === 45) badge.innerText = 'ซ้าย (45°)';
+      else if (angle === 90) badge.innerText = 'ตรง (90°)';
+      else if (angle === 135) badge.innerText = 'ขวา (135°)';
+    }
+
+    function simTriggerFlame(dir) {
+      const banner = document.getElementById('sim-flame-banner');
+      banner.classList.remove('hidden');
+      
+      document.getElementById('sim-fl-status').innerText = (dir === 'L') ? '🔥 เจอไฟ' : 'ปกติ';
+      document.getElementById('sim-fl-status').className = (dir === 'L') ? 'text-rose-400 font-bold' : 'text-emerald-400';
+
+      document.getElementById('sim-fc-status').innerText = (dir === 'C') ? '🔥 เจอไฟ' : 'ปกติ';
+      document.getElementById('sim-fc-status').className = (dir === 'C') ? 'text-rose-400 font-bold' : 'text-emerald-400';
+
+      document.getElementById('sim-fr-status').innerText = (dir === 'R') ? '🔥 เจอไฟ' : 'ปกติ';
+      document.getElementById('sim-fr-status').className = (dir === 'R') ? 'text-rose-400 font-bold' : 'text-emerald-400';
+
+      if (dir === 'L') banner.innerText = '🔥 ตรวจพบเปลวไฟทาง [ซ้าย] (กด Aim Assist หรือบิดหัวฉีด 45°)';
+      else if (dir === 'C') banner.innerText = '🔥 ตรวจพบเปลวไฟทาง [กลาง] (กดยิงน้ำดับไฟได้ทันที)';
+      else if (dir === 'R') banner.innerText = '🔥 ตรวจพบเปลวไฟทาง [ขวา] (กด Aim Assist หรือบิดหัวฉีด 135°)';
+    }
+
+    function simClearFlame() {
+      document.getElementById('sim-flame-banner').classList.add('hidden');
+      document.getElementById('sim-fl-status').innerText = 'ปกติ';
+      document.getElementById('sim-fl-status').className = 'text-emerald-400';
+      document.getElementById('sim-fc-status').innerText = 'ปกติ';
+      document.getElementById('sim-fc-status').className = 'text-emerald-400';
+      document.getElementById('sim-fr-status').innerText = 'ปกติ';
+      document.getElementById('sim-fr-status').className = 'text-emerald-400';
+    }
+  </script>
+</body>
+</html>
